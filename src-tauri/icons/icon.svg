@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Кейс-дипломат, он же реплика в разговоре -->
+  <path d="M372 316v-66a66 66 0 0 1 66-66h148a66 66 0 0 1 66 66v66" fill="none" stroke="#c4923e" stroke-width="60"/>
+  <path d="M214 290h596a118 118 0 0 1 118 118v282a118 118 0 0 1-118 118H440L268 950a22 22 0 0 1-36-17V808h-18A118 118 0 0 1 96 690V408a118 118 0 0 1 118-118z" fill="#9b2942"/>
+  <path d="M96 520h832v170a118 118 0 0 1-118 118H440L268 950a22 22 0 0 1-36-17V808h-18A118 118 0 0 1 96 690z" fill="#7f1f35"/>
+  <rect x="284" y="438" width="104" height="150" rx="30" fill="#f0c36b"/>
+  <rect x="636" y="438" width="104" height="150" rx="30" fill="#f0c36b"/>
+  <path d="M418 668q94 66 188 0" fill="none" stroke="#f0c36b" stroke-width="34" stroke-linecap="round"/>
+</svg>

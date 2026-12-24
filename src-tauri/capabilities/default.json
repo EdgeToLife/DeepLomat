@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Окну нужны только события, всё остальное идёт через команды из main.rs",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}

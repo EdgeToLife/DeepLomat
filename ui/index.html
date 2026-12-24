@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>DeepLomat</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="side" id="from-side">
+      <label class="pick">
+        <span id="from-text"></span>
+        <select id="from" aria-label="С какого языка"></select>
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.500 3 3 3-3"/></svg>
+      </label>
+    </div>
+    <div class="side" id="to-side">
+      <label class="pick">
+        <span id="to-text"></span>
+        <select id="to" aria-label="На какой язык"></select>
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.500 3 3 3-3"/></svg>
+      </label>
+      <button id="open-settings" type="button" title="Настройки" aria-label="Настройки">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h7m4 0h3M3 14h3m4 0h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg>
+      </button>
+    </div>
+    <h1 id="settings-title" hidden>Настройки</h1>
+    <button id="close-settings" type="button" hidden>Готово</button>
+  </header>
+
+  <main id="translator">
+    <!-- Замок между половинами кейса: меняет языки местами и крутится, пока идёт перевод -->
+    <button id="swap" type="button" title="Поменять местами" aria-label="Поменять языки местами">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7.500h12m-3-3 3 3-3 3M16 12.500H4m3-3-3 3 3 3"/></svg>
+    </button>
+    <section>
+      <textarea id="input" placeholder="Вставь текст, и он сразу переведётся" aria-label="Текст для перевода" dir="auto" spellcheck="false"></textarea>
+      <footer>
+        <button id="clear" type="button" hidden>Очистить</button>
+      </footer>
+    </section>
+    <section class="lining">
+      <div id="output" aria-label="Перевод" dir="auto"></div>
+      <div id="notice">
+        <p id="notice-text"></p>
+        <button id="notice-button" type="button" class="main" hidden></button>
+      </div>
+      <footer>
+        <span id="status" role="status"></span>
+        <button id="undo" type="button" hidden>Вернуть как было</button>
+        <button id="copy" type="button" hidden>Копировать</button>
+      </footer>
+    </section>
+  </main>
+
+  <main id="settings" hidden>
+    <section>
+      <fieldset id="providers">
+        <legend>Кто переводит</legend>
+      </fieldset>
+    </section>
+    <section class="lining">
+      <h2 id="provider-name"></h2>
+      <p id="provider-note" class="note"></p>
+      <form id="key-form">
+        <label for="key">Ключ</label>
+        <div class="row">
+          <input id="key" type="password" autocomplete="off" spellcheck="false">
+          <button type="submit" class="main">Сохранить</button>
+        </div>
+        <div class="links">
+          <button id="key-page" type="button">Где взять ключ</button>
+          <button id="delete-key" type="button">Удалить ключ</button>
+        </div>
+      </form>
+      <form id="address-form">
+        <label for="address">Адрес</label>
+        <div class="row">
+          <input id="address" type="url" spellcheck="false">
+          <button type="submit" class="main">Проверить</button>
+        </div>
+        <div class="links">
+          <button id="ollama-page" type="button">Скачать Ollama</button>
+        </div>
+      </form>
+      <p id="provider-status" role="status"></p>
+      <div class="field" id="model-field">
+        <label for="model">Модель</label>
+        <select id="model"></select>
+      </div>
+      <hr>
+      <div class="field">
+        <label for="second">Если текст и так на нужном языке, переводить на</label>
+        <select id="second"></select>
+      </div>
+      <div class="field">
+        <label for="hotkey">Открывать сочетанием</label>
+        <button id="hotkey" type="button"></button>
+      </div>
+      <div class="field">
+        <label for="autostart">Запускать вместе с системой</label>
+        <input id="autostart" type="checkbox">
+      </div>
+      <p id="system-status" role="status"></p>
+    </section>
+  </main>
+
+  <div id="options" role="dialog" aria-label="Другие варианты" hidden>
+    <p id="options-status"></p>
+    <div id="options-list"></div>
+    <button id="options-whole" type="button">Перефразировать предложение</button>
+  </div>
+</body>
+</html>
