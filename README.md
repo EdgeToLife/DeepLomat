@@ -15,7 +15,7 @@ Text on the left, translation on the right. The translating is done by an AI you
 
 ## Install
 
-Download the file for your system from [Releases](../../releases/latest). Until there is a release, the latest build is in [Actions](../../actions/workflows/build.yml): open the most recent run and take the file from Artifacts.
+Download the file for your system from [Releases](../../releases/latest). Until there is a release, the latest build is in [Actions](../../actions/workflows/build.yml): open the most recent run that has Artifacts and take the file from there.
 
 - **Windows:** run `DeepLomat-Windows-setup.exe`. The app isn't signed, so SmartScreen will warn you: More info → Run anyway.
 - **macOS 13 or later:** unzip `DeepLomat-macOS.zip` and move `DeepLomat.app` to Applications. The first launch is blocked; allow it once in System Settings → Privacy & Security → Open Anyway, or run `xattr -dr com.apple.quarantine /Applications/DeepLomat.app`
@@ -55,12 +55,14 @@ cargo tauri build                      # installer → src-tauri/target/release/
 
 ## Release
 
-GitHub Actions builds the app for all three systems on every push to `main`. To publish a release, push a version tag:
+To publish a release, push a version tag and GitHub Actions will build the app for all three systems:
 
 ```sh
 git tag v0.1.0
 git push origin v0.1.0
 ```
+
+A regular push to `main` runs the tests. The full build runs on every push only in a public repository, where it is free. In a private one Windows and macOS use up the minutes quota, so start it by hand: Actions → Build → Run workflow.
 
 ## Troubleshooting
 
