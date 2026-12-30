@@ -93,13 +93,26 @@ jobs:
               app=universal-apple-darwin/release/bundle/macos/DeepLomat.app
               lipo -info "$app/Contents/MacOS/deeplomat"
               codesign --verify --verbose "$app"
-              ditto -c -k --keepParent "$app" ../../dist/DeepLomat-macOS.zip ;;
+              ../macos/package.sh "$app" ../../dist/DeepLomat-macOS.pkg ;;
             Windows)
               cp release/bundle/nsis/*.exe ../../dist/DeepLomat-Windows-setup.exe ;;
             Linux)
               cp release/bundle/deb/*.deb ../../dist/DeepLomat-Linux.deb
               cp release/bundle/appimage/*.AppImage ../../dist/DeepLomat-Linux.AppImage ;;
           esac
+
+      # A copy outside Applications must not steal the update, and a running app must be replaced.
+      - name: Try the Mac installer
+        if: runner.os == 'macOS'
+        run: |
+          for attempt in 1 2; do
+            sudo installer -pkg dist/DeepLomat-macOS.pkg -target /
+            codesign --verify --verbose /Applications/DeepLomat.app
+            sleep 5
+            pgrep -lx deeplomat
+          done
+          test "$(pgrep -x deeplomat | wc -l)" -eq 1
+          ps -o user=,command= -p "$(pgrep -x deeplomat)" | tee /dev/stderr | grep -q /Applications/DeepLomat.app
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7

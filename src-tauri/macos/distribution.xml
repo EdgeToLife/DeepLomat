@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>DeepLomat</title>
+  <!-- Без hostArchitectures установщик на Apple Silicon просит Rosetta -->
+  <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+  <domains enable_localSystem="true" enable_currentUserHome="false" enable_anywhere="false"/>
+  <allowed-os-versions><os-version min="13.0"/></allowed-os-versions>
+  <choices-outline><line choice="app"/></choices-outline>
+  <choice id="app" title="DeepLomat"><pkg-ref id="io.github.edgetolife.deeplomat"/></choice>
+  <pkg-ref id="io.github.edgetolife.deeplomat">app.pkg</pkg-ref>
+</installer-gui-script>

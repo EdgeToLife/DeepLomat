@@ -1,0 +1,5 @@
+#!/bin/sh
+# Установщик работает от root, а программу надо открыть от имени того, кто за компьютером.
+user=$(stat -f %Su /dev/console)
+[ "$user" = root ] || launchctl asuser "$(id -u "$user")" sudo -u "$user" open /Applications/DeepLomat.app
+exit 0

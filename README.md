@@ -18,7 +18,7 @@ Text on the left, translation on the right. The translating is done by an AI you
 Download the file for your system from [Releases](../../releases/latest). Until there is a release, the latest build is in [Actions](../../actions/workflows/build.yml): open the most recent run that has Artifacts and take the file from there.
 
 - **Windows:** run `DeepLomat-Windows-setup.exe`. The app isn't signed, so SmartScreen will warn you: More info → Run anyway.
-- **macOS 13 or later:** unzip `DeepLomat-macOS.zip` and move `DeepLomat.app` to Applications. The first launch is blocked; allow it once in System Settings → Privacy & Security → Open Anyway, or run `xattr -dr com.apple.quarantine /Applications/DeepLomat.app`
+- **macOS 13 or later:** open `DeepLomat-macOS.pkg`; it puts the app in Applications and launches it. The installer isn't signed by Apple, so macOS blocks it at first: allow it in System Settings → Privacy & Security → Open Anyway. Updates install the same way, over the old version.
 - **Linux:** `DeepLomat-Linux.deb` for Ubuntu and Debian, `DeepLomat-Linux.AppImage` for the rest.
 
 DeepLomat lives in the tray (the menu bar on a Mac). Closing the window hides it; quit from the icon's menu.
