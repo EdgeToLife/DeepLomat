@@ -70,6 +70,9 @@ impl Provider {
     }
 }
 
+/// Паузы перед повторами, если сервис перегружен, мс.
+const RETRY_PAUSES: [u64; 3] = [500, 1500, 3000];
+
 /// Один вопрос к ИИ.
 pub struct Prompt<'a> {
     pub system: &'a str,
@@ -195,13 +198,23 @@ impl Client {
                 .header("anthropic-version", "2026-10-21"),
             Provider::Ollama => request,
         };
-        let response = request.send().await.map_err(|e| self.network_error(&e))?;
-        let status = response.status();
-        let body = response.text().await.map_err(|e| self.network_error(&e))?;
-        if !status.is_success() {
-            return Err(self.http_error(status, &body));
+        let mut pauses = RETRY_PAUSES.into_iter();
+        loop {
+            let attempt = request.try_clone().expect("тело запроса — обычный JSON");
+            let response = attempt.send().await.map_err(|e| self.network_error(&e))?;
+            let status = response.status();
+            let body = response.text().await.map_err(|e| self.network_error(&e))?;
+            if status.is_success() {
+                return serde_json::from_str(&body).map_err(|_| self.nonsense());
+            }
+            // Перегрузка (503 и родня) обычно проходит за секунду: повторяем сами.
+            match pauses.next() {
+                Some(pause) if status.is_server_error() => {
+                    tokio::time::sleep(Duration::from_millis(pause)).await;
+                }
+                _ => return Err(self.http_error(status, &body)),
+            }
         }
-        serde_json::from_str(&body).map_err(|_| self.nonsense())
     }
 
     /// Достаёт из ответа текст модели.
@@ -336,7 +349,7 @@ impl Client {
                 "Слишком много запросов к {name}. Подожди минуту и попробуй ещё раз."
             )),
             500.. => Error::retry(format!(
-                "{name} сейчас не справляется (ошибка {}). Попробуй чуть позже.",
+                "{name} перегружен, несколько попыток подряд не прошли (ошибка {}). Это на его стороне: попробуй чуть позже или выбери другую модель в настройках.",
                 status.as_u16()
             )),
             code => Error::retry(format!("{name} ответил ошибкой {code}. {reason}")),
@@ -392,6 +405,47 @@ fn context_size(input: &str) -> usize {
     (2048 + input.chars().count() * 3 / 2)
         .next_power_of_two()
         .clamp(4096, 32_768)
+}
+
+/// Поддельная Ollama для тестов: отвечает по списку и возвращает тела запросов.
+#[cfg(test)]
+pub fn fake(replies: Vec<(u16, String)>) -> (Client, std::thread::JoinHandle<Vec<String>>) {
+    use std::io::{BufRead, BufReader, Read, Write};
+
+    let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let client = Client {
+        http: reqwest::Client::builder().no_proxy().build().unwrap(),
+        provider: Provider::Ollama,
+        base: format!("http://{}", server.local_addr().unwrap()),
+        key: String::new(),
+        model: "test".into(),
+    };
+    let asked = std::thread::spawn(move || {
+        let answer = |(status, reply): (u16, String)| {
+            let mut stream = BufReader::new(server.accept().unwrap().0);
+            let mut length = 0;
+            loop {
+                let mut line = String::new();
+                stream.read_line(&mut line).unwrap();
+                if let Some(value) = line.to_lowercase().strip_prefix("content-length:") {
+                    length = value.trim().parse().unwrap();
+                }
+                if line.trim().is_empty() {
+                    break;
+                }
+            }
+            let mut body = vec![0; length];
+            stream.read_exact(&mut body).unwrap();
+            let head = format!(
+                "HTTP/1.1 {status} X\r\nconnection: close\r\ncontent-length: {}",
+                reply.len()
+            );
+            write!(stream.get_mut(), "{head}\r\n\r\n{reply}").unwrap();
+            String::from_utf8(body).unwrap()
+        };
+        replies.into_iter().map(answer).collect()
+    });
+    (client, asked)
 }
 
 #[cfg(test)]
@@ -563,7 +617,7 @@ mod tests {
                 r#"{"error":"model 'x' not found"}"#,
                 "недоступна",
             ),
-            (Provider::Claude, 529, "", "не справляется"),
+            (Provider::Claude, 529, "", "перегружен"),
             (
                 Provider::OpenAi,
                 403,
